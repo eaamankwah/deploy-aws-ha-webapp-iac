@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Udagram - It works!</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f8; color: #232f3e; margin: 0;
+           display: flex; min-height: 100vh; align-items: center; justify-content: center; }
+    main { background: #fff; padding: 2.5rem 3rem; border-radius: 12px; max-width: 36rem;
+           box-shadow: 0 2px 12px rgba(0,0,0,.12); text-align: center; }
+    h1 { margin-top: 0; color: #ed7100; }
+    code { background: #eef1f4; padding: .1rem .4rem; border-radius: 4px; }
+    #server { margin-top: 1.5rem; font-size: .95rem; color: #5b6770; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>It works! Udagram, Udacity</h1>
+    <p>My Udacity Udagram Demo Web Server App is Up and Running!</p>
+    <p>This page is stored in an <strong>S3 bucket</strong> and was pulled onto the
+       NGINX web server by the instance's user data script.</p>
+    <p id="server">Checking which server answered&hellip;</p>
+  </main>
+  <script>
+    // server.txt is written by each EC2 instance at boot, so it only exists when
+    // this page is served by the load balancer (not from S3/CloudFront).
+    fetch('/server.txt', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.text(); })
+      .then(function (t) { document.getElementById('server').textContent = t.trim(); })
+      .catch(function () {
+        document.getElementById('server').textContent = 'Served as static content (S3 / CloudFront).';
+      });
+  </script>
+</body>
+</html>

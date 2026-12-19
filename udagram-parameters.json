@@ -1,0 +1,38 @@
+[
+	{
+		"ParameterKey": "EnvironmentName",
+		"ParameterValue": "Udagram"
+	},
+	{
+		"ParameterKey": "InstanceType",
+		"ParameterValue": "t2.micro"
+	},
+	{
+		"ParameterKey": "VolumeSize",
+		"ParameterValue": "10"
+	},
+	{
+		"ParameterKey": "WebServerCount",
+		"ParameterValue": "4"
+	},
+	{
+		"ParameterKey": "KeyName",
+		"ParameterValue": "udagram-key"
+	},
+	{
+		"ParameterKey": "SSHLocation",
+		"ParameterValue": "203.0.113.10/32"
+	},
+	{
+		"ParameterKey": "EnableCloudFront",
+		"ParameterValue": "true"
+	},
+	{
+		"ParameterKey": "ExistingInstanceProfileName",
+		"ParameterValue": ""
+	},
+	{
+		"ParameterKey": "LatestUbuntuAmiId",
+		"ParameterValue": "/aws/service/canonical/ubuntu/server/22.04/stable/current/amd64/hvm/ebs-gp2/ami-id"
+	}
+]

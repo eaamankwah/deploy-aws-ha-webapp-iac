@@ -1,0 +1,125 @@
+flowchart LR
+  subgraph SRC["1. Source data (repository)"]
+    T1["network.yml<br/>network-parameters.json"]
+    T2["udagram.yml<br/>udagram-parameters.json"]
+    T3["index.html<br/>static page, 1.6 KB"]
+  end
+  subgraph AUTO["2. Automation and provisioning"]
+    PF["preflight.sh<br/>read-only checks"]
+    CR["create.sh<br/>spin-up script"]
+    CFN1["CloudFormation<br/>udagram-network<br/>21 resources"]
+    CFN2["CloudFormation<br/>udagram-app<br/>17 resources"]
+  end
+  subgraph CLIENT["3. Clients"]
+    U["Browser users"]
+  end
+  subgraph ADMIN["4. Administration"]
+    A["Administrator<br/>own IP only"]
+  end
+  subgraph EDGE["5. Edge and delivery"]
+    CF["CloudFront<br/>HTTPS and edge cache"]
+    IGW["Internet Gateway"]
+    ALB["Application Load Balancer<br/>HTTP 80"]
+  end
+  subgraph PUB["6. Public subnets (2 AZs)"]
+    BAS["Bastion host<br/>SSH jump box"]
+    NAT["NAT gateways x2<br/>one per AZ"]
+  end
+  subgraph PRIV["7. Private web tier (2 AZs)"]
+    ASG["Auto Scaling Group<br/>4 x t2.micro, Ubuntu 22.04"]
+    NGX["NGINX<br/>web root"]
+  end
+  subgraph STORE["8. Content storage"]
+    S3["S3 bucket, public-read<br/>holds index.html"]
+  end
+  subgraph SEC["9. Security and identity"]
+    SG["Security groups<br/>LB-SG, Web-SG, Bastion-SG"]
+    IAM["IAM role<br/>one-bucket access"]
+  end
+  subgraph OBS["10. Verification and evidence"]
+    TEST["curl tests and server.txt<br/>both AZs answered"]
+    HC["Target health<br/>4 of 4 healthy"]
+    SHOT["26 screenshots<br/>and project report"]
+  end
+
+  T1 --> CR
+  T2 --> CR
+  PF -->|"gates"| CR
+  CR -->|"1 create"| CFN1
+  CFN1 -->|"2 exports imported"| CFN2
+  T3 -->|"3 upload"| S3
+  CFN1 -.->|"provisions network"| IGW
+  CFN2 -.->|"provisions app"| ALB
+  U -->|"HTTPS"| CF
+  CF -->|"origin fetch"| S3
+  U -->|"HTTP 80"| IGW
+  IGW --> ALB
+  ALB -->|"HTTP 80"| ASG
+  ASG -->|"serves"| NGX
+  S3 -->|"sync at boot and every 5 min"| NGX
+  ASG -.->|"outbound"| NAT
+  A -->|"SSH 22"| BAS
+  BAS -->|"SSH 22"| ASG
+  SG -.->|"filters traffic"| ALB
+  IAM -.->|"grants S3 access"| ASG
+  TEST -->|"8 requests"| ALB
+  ALB -->|"health checks"| HC
+  HC --> SHOT
+  TEST --> SHOT
+
+  classDef cSRC fill:#C5CAE9,stroke:#3F51B5,stroke-width:2px,color:#1A237E
+  classDef cAUTO fill:#FFCC80,stroke:#E65100,stroke-width:2px,color:#BF360C
+  classDef cCLIENT fill:#80CBC4,stroke:#00897B,stroke-width:2px,color:#004D40
+  classDef cADMIN fill:#BCAAA4,stroke:#6D4C41,stroke-width:2px,color:#3E2723
+  classDef cEDGE fill:#CE93D8,stroke:#7B1FA2,stroke-width:2px,color:#4A148C
+  classDef cPUB fill:#A5D6A7,stroke:#2E7D32,stroke-width:2px,color:#1B5E20
+  classDef cPRIV fill:#90CAF9,stroke:#1565C0,stroke-width:2px,color:#0D47A1
+  classDef cSTORE fill:#FFF176,stroke:#F9A825,stroke-width:2px,color:#795500
+  classDef cSEC fill:#EF9A9A,stroke:#C62828,stroke-width:2px,color:#B71C1C
+  classDef cOBS fill:#F48FB1,stroke:#AD1457,stroke-width:2px,color:#880E4F
+  class T1,T2,T3 cSRC
+  class PF,CR,CFN1,CFN2 cAUTO
+  class U cCLIENT
+  class A cADMIN
+  class CF,IGW,ALB cEDGE
+  class BAS,NAT cPUB
+  class ASG,NGX cPRIV
+  class S3 cSTORE
+  class SG,IAM cSEC
+  class TEST,HC,SHOT cOBS
+
+  style SRC fill:#E8EAF6,stroke:#3F51B5,stroke-width:3px,color:#1A237E
+  style AUTO fill:#FFF3E0,stroke:#E65100,stroke-width:3px,color:#BF360C
+  style CLIENT fill:#E0F2F1,stroke:#00897B,stroke-width:3px,color:#004D40
+  style ADMIN fill:#EFEBE9,stroke:#6D4C41,stroke-width:3px,color:#3E2723
+  style EDGE fill:#F3E5F5,stroke:#7B1FA2,stroke-width:3px,color:#4A148C
+  style PUB fill:#E8F5E9,stroke:#2E7D32,stroke-width:3px,color:#1B5E20
+  style PRIV fill:#E3F2FD,stroke:#1565C0,stroke-width:3px,color:#0D47A1
+  style STORE fill:#FFFDE7,stroke:#F9A825,stroke-width:3px,color:#795500
+  style SEC fill:#FFEBEE,stroke:#C62828,stroke-width:3px,color:#B71C1C
+  style OBS fill:#FCE4EC,stroke:#AD1457,stroke-width:3px,color:#880E4F
+
+  linkStyle 0 stroke:#3F51B5,stroke-width:2.5px
+  linkStyle 1 stroke:#3F51B5,stroke-width:2.5px
+  linkStyle 2 stroke:#E65100,stroke-width:2.5px
+  linkStyle 3 stroke:#E65100,stroke-width:2.5px
+  linkStyle 4 stroke:#E65100,stroke-width:2.5px
+  linkStyle 5 stroke:#3F51B5,stroke-width:2.5px
+  linkStyle 6 stroke:#E65100,stroke-width:2.5px
+  linkStyle 7 stroke:#E65100,stroke-width:2.5px
+  linkStyle 8 stroke:#00897B,stroke-width:2.5px
+  linkStyle 9 stroke:#7B1FA2,stroke-width:2.5px
+  linkStyle 10 stroke:#00897B,stroke-width:2.5px
+  linkStyle 11 stroke:#7B1FA2,stroke-width:2.5px
+  linkStyle 12 stroke:#7B1FA2,stroke-width:2.5px
+  linkStyle 13 stroke:#1565C0,stroke-width:2.5px
+  linkStyle 14 stroke:#F9A825,stroke-width:2.5px
+  linkStyle 15 stroke:#1565C0,stroke-width:2.5px
+  linkStyle 16 stroke:#6D4C41,stroke-width:2.5px
+  linkStyle 17 stroke:#2E7D32,stroke-width:2.5px
+  linkStyle 18 stroke:#C62828,stroke-width:2.5px
+  linkStyle 19 stroke:#C62828,stroke-width:2.5px
+  linkStyle 20 stroke:#AD1457,stroke-width:2.5px
+  linkStyle 21 stroke:#7B1FA2,stroke-width:2.5px
+  linkStyle 22 stroke:#AD1457,stroke-width:2.5px
+  linkStyle 23 stroke:#AD1457,stroke-width:2.5px
